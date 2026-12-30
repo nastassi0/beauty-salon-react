@@ -1,42 +1,35 @@
-import { LOGIN_SUCCESS, LOGOUT, AUTH_LOADING, AUTH_ERROR } from '../constants';
+import { LOGIN_SUCCESS, LOGOUT, AUTH_LOADING, AUTH_ERROR } from "../constants";
+import apiClient from "../api";
 
-export const loginSuccess = (user) => ({ type: LOGIN_SUCCESS, payload: user });
 export const logout = () => ({ type: LOGOUT });
-export const authLoading = () => ({ type: AUTH_LOADING });
-export const authError = (err) => ({ type: AUTH_ERROR, payload: err });
 
 export const performLogin = (email, password) => async (dispatch) => {
-  dispatch(authLoading());
+  dispatch({ type: AUTH_LOADING });
   try {
-    const loginResponse = await fetch('http://localhost:5000/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
-    });
-    const loginData = await loginResponse.json();
-    if (!loginResponse.ok) throw new Error(loginData.error || 'Неверный Email или Password');
+    const loginRes = await apiClient.post('/login', { email, password });
+    
+    const accRes = await apiClient.get('/accounts');
+    const account = accRes.data.find(a => a.email === loginRes.data.email);
 
-    const accountsResponse = await fetch('http://localhost:5000/api/accounts');
-    const accountsData = await accountsResponse.json();
-    const currentAccount = accountsData.find(acc => acc.email === loginData.email);
+    const staffRes = await apiClient.get('/staff');
+    const staff = staffRes.data.find(s => s.id === account?.staff_id);
 
-    const staffResponse = await fetch('http://localhost:5000/api/staff');
-    const staffData = await staffResponse.json();
-    const currentStaff = staffData.find(st => st.id === currentAccount?.staff_id);
-
-    const userData = {
-      email: loginData.email,
-      id: currentAccount?.id || 1,
-      staffId: currentAccount?.staff_id || 1,
-      first_name: currentStaff ? currentStaff.first_name : "Не указано",
-      second_name: currentStaff ? currentStaff.second_name : "Не указано",
-      specialization: currentStaff ? currentStaff.specialization : "Пользователь",
-      phone_number: currentStaff ? currentStaff.phone_number : "—",
-      birth_date: currentStaff ? currentStaff.birth_date : "—"
+    const user = {
+      email: loginRes.data.email,
+      id: account?.id || 1,
+      staffId: account?.staff_id || 1,
+      first_name: staff?.first_name || "Не указано",
+      second_name: staff?.second_name || "Не указано",
+      specialization: staff?.specialization || "Пользователь",
+      phone_number: staff?.phone_number || "—",
+      birth_date: staff?.birth_date || "—"
     };
 
-    dispatch(loginSuccess(userData));
-  } catch (error) {
-    dispatch(authError(error.message));
+    dispatch({ type: LOGIN_SUCCESS, payload: user });
+  } catch (err) {
+    dispatch({ 
+      type: AUTH_ERROR, 
+      payload: err.response?.data?.error || err.message 
+    });
   }
 };
