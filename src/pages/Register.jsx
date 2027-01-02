@@ -1,98 +1,87 @@
-// src/pages/Register.jsx
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import './Login.css'; // Используем те же стили для единообразия интерфейса
-
-const REGISTER_API_URL = 'http://localhost:5000/api/register';
+import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { 
+  Box, Button, TextField, Typography, Paper, Alert, Stack, CircularProgress 
+} from '@mui/material';
+import apiClient from '../redux/api'; // Используем наш Axios клиент
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleRegister = async (e) => {
     e.preventDefault();
     setError('');
     setSuccess('');
+    setLoading(true);
 
     try {
-      const response = await fetch(REGISTER_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          email, 
-          password 
-        })
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setSuccess('Аккаунт успешно создан! Перенаправление...');
-        setTimeout(() => {
-          navigate('/login'); // Перебрасываем на логин через 2 секунды
-        }, 2000);
-      } else {
-        setError(data.error || 'Ошибка при регистрации');
-      }
+      await apiClient.post('/register', { email, password });
+      
+      setSuccess('Аккаунт успешно создан! Перенаправление...');
+      setTimeout(() => {
+        navigate('/login');
+      }, 2000);
     } catch (err) {
       console.error('Ошибка регистрации:', err);
-      setError('Не удалось связаться с сервером');
+      setError(err.response?.data?.error || 'Не удалось связаться с сервером');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <h1 className="login-title">Регистрация</h1>
-        <p className="login-subtitle">Создайте аккаунт, чтобы начать работу!</p>
+    <Box 
+      sx={{ 
+        display: 'flex', justifyContent: 'center', alignItems: 'center', 
+        minHeight: '80vh', p: 3 
+      }}
+    >
+      <Paper elevation={3} sx={{ p: 4, width: '100%', maxWidth: 400, borderRadius: 2 }}>
+        <Typography variant="h5" component="h1" gutterBottom fontWeight="bold" color="primary">
+          Регистрация
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+          Создайте аккаунт, чтобы начать работу!
+        </Typography>
 
-        <form onSubmit={handleRegister}>
-          <div className="login-input-group">
-            <input
-              type="email"
-              placeholder="Электронная почта"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="login-input"
+        <Box component="form" onSubmit={handleRegister}>
+          <Stack spacing={2}>
+            <TextField 
+              label="Электронная почта" type="email" required fullWidth
+              value={email} onChange={(e) => setEmail(e.target.value)}
+              disabled={loading}
             />
-          </div>
-
-          <div className="login-input-group">
-            <input
-              type="password"
-              placeholder="Пароль"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="login-input"
+            <TextField 
+              label="Пароль" type="password" required fullWidth
+              value={password} onChange={(e) => setPassword(e.target.value)}
+              disabled={loading}
             />
-          </div>
+            
+            {error && <Alert severity="error">{error}</Alert>}
+            {success && <Alert severity="success">{success}</Alert>}
 
-          {error && <p className="login-error">{error}</p>}
-          {success && <p className="login-success">{success}</p>}
+            <Button 
+              type="submit" variant="contained" size="large" fullWidth
+              disabled={loading}
+              endIcon={loading && <CircularProgress size={20} color="inherit" />}
+            >
+              {loading ? 'Создание...' : 'Зарегистрироваться'}
+            </Button>
+          </Stack>
+        </Box>
 
-          <div className="login-btn-container">
-            <button type="submit" className="login-btn">
-              Зарегистрироваться
-            </button>
-          </div>
-        </form>
-
-        <div className="login-footer">
+        <Typography variant="body2" sx={{ mt: 3, textAlign: 'center' }}>
           Уже есть аккаунт?{' '}
-          <span 
-            onClick={() => navigate('/login')} 
-            className="login-link" 
-            style={{ textDecoration: 'none', fontWeight: 'bold' }}
-          >
+          <RouterLink to="/login" style={{ textDecoration: 'none', fontWeight: 'bold', color: 'inherit' }}>
             Войти
-          </span>
-        </div>
-      </div>
-    </div>
+          </RouterLink>
+        </Typography>
+      </Paper>
+    </Box>
   );
 }

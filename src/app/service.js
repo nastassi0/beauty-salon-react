@@ -155,7 +155,7 @@ const server = http.createServer((req, res) => {
 
         res.writeHead(201, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(newEmployee));
-      } catch (err) {
+      } catch {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'Некорректный JSON' }));
       }
@@ -211,7 +211,7 @@ const server = http.createServer((req, res) => {
 
         res.writeHead(201, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ message: 'Аккаунт успешно создан', email: newAccount.email }));
-      } catch (err) {
+      }  catch {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'Некорректный JSON запроса' }));
       }
@@ -240,7 +240,7 @@ const server = http.createServer((req, res) => {
           res.writeHead(401, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: "Неверный Email или Password" }));
         }
-      } catch (err) {
+      } catch {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'Некорректный JSON запроса' }));
       }
