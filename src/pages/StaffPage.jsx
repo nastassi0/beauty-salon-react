@@ -41,6 +41,60 @@ export default function StaffPage() {
   return (
     <div className="staff-container">
       <form onSubmit={handleAddUser} className="staff-form">
+        <div className="staff-form-group">
+          <label className="staff-form-label">Имя</label>
+          <input 
+            type="text" 
+            required 
+            value={formData.first_name} 
+            onChange={(e) => setFormData({ ...formData, first_name: e.target.value })} 
+            className="staff-form-input w-140" 
+          />
+        </div>
+        
+        <div className="staff-form-group">
+          <label className="staff-form-label">Фамилия</label>
+          <input 
+            type="text" 
+            required 
+            value={formData.second_name} 
+            onChange={(e) => setFormData({ ...formData, second_name: e.target.value })} 
+            className="staff-form-input w-140" 
+          />
+        </div>
+
+        <div className="staff-form-group">
+          <label className="staff-form-label">Специализация</label>
+          <input 
+            type="text" 
+            required 
+            value={formData.specialization} 
+            onChange={(e) => setFormData({ ...formData, specialization: e.target.value })} 
+            className="staff-form-input w-180" 
+          />
+        </div>
+
+        <div className="staff-form-group">
+          <label className="staff-form-label">Дата рождения</label>
+          <input 
+            type="date" 
+            value={formData.birth_date} 
+            onChange={(e) => setFormData({ ...formData, birth_date: e.target.value })} 
+            className="staff-form-input w-140" 
+          />
+        </div>
+
+        <div className="staff-form-group">
+          <label className="staff-form-label">Номер телефона</label>
+          <input 
+            type="text" 
+            placeholder="+375 (29) XXX-XX-XX" 
+            value={formData.phone_number} 
+            onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })} 
+            className="staff-form-input w-160" 
+          />
+        </div>
+
         <button type="submit" className="staff-add-btn" disabled={loading}>
           {loading ? 'Добавление...' : 'Добавить'}
         </button>
